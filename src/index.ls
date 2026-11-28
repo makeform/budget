@@ -88,7 +88,8 @@ mod = ({root, ctx, data, parent, i18n, t}) ->
     lc = total: 0, mode: \edit
     @on \change, (v = {}) ~>
       lc <<< total: v.total or 0, subsidy: v.subsidy or 0
-      data = JSON.parse(JSON.stringify(v.data)) or []
+      # 清空表單時 v 可能沒有 data
+      data = JSON.parse(JSON.stringify(v.data or []))
       data = [heads.map(->hitf!totext it.name)] ++ data
       lc._data = JSON.parse(JSON.stringify(data)) or []
       ret = get-sum lc._data

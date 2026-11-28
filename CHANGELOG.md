@@ -1,5 +1,11 @@
 # Change Log
 
+## v1.0.3
+
+ - fix bug: sheet viewer ( view mode / print ) shows empty header and cells, since texts are rendered into child nodes `text` / `content` ( which sheet viewer lacks ) since v1.0.0
+ - fix bug: exception when value has no `data` ( e.g., clearing the form )
+
+
 ## v1.0.2
 
  - upgrade dependencies

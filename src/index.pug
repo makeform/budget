@@ -35,10 +35,11 @@ div
     .rounded.shadow-sm.border.mb-2.aspect-ratio.ratio-3by2.w-100(ld="sheet")
     .mb-2(ld="sheet-viewer")
       table.w-100.rounded.shadow-sm
+        //- 表頭與儲存格的文字由子節點 text / content 填入, 與 table 模式共用 handler
         tr.row-head
-          td(ld-each="head")
+          td(ld-each="head"): div(ld="text")
         tr(ld="no-row"): td.text-muted(t="無資料")
-        tr(ld-each="row"): td(ld-each="col")
+        tr(ld-each="row"): td(ld-each="col"): div(ld="content")
     .mb-2(ld="table")
       .mb-2
         .lc-sheet-row
