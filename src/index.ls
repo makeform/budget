@@ -14,6 +14,7 @@ module.exports =
         "總金額": "Subtotal"
         "追加": "Add"
         "無資料": "No Data"
+        row: '#{n}'
         sheet: "Sheet"
         table: "Table"
         config:
@@ -41,6 +42,7 @@ module.exports =
         "總金額": "總金額"
         "追加": "追加"
         "無資料": "無資料"
+        row: "第 {n} 列"
         sheet: "試算表"
         table: "一般表格"
         config:
@@ -416,4 +418,21 @@ mod = ({root, ctx, data, parent, i18n, t}) ->
       for j from 0 til au.length => if au[j] != av[j] => return false
     return true
   content: (v) -> return v
+  # total ( and subsidy ) first, then one column group per non-empty row ( e.g., `第 2 列 / 金額` ).
+  export: ->
+    v = @value! or {}
+    fields = ((@mod.info.config or {}).fields or []).slice!
+    # `total price` is always appended when missing, see `build-heads`.
+    if !fields.filter(-> it.type == 'total price').length => fields.push {type: 'total price'}
+    names = fields.map (f, i) -> hitf!totext(f.name) or t("type.#{f.type or 'other'}") or "#{i + 1}"
+    cols = [{uid: \total, path: [t(\總金額)], sort-key: [0, 0], value: v.total}]
+    if fields.filter(-> it.type == \subsidy).length =>
+      cols.push {uid: \subsidy, path: [t("type.subsidy")], sort-key: [0, 1], value: v.subsidy}
+    label = t(\row)
+    (v.data or [])
+      .filter (r) -> (r or []).some -> it? and "#it".trim!
+      .map (r, i) ->
+        n = if ~label.indexOf('{n}') => label.replace('{n}', i + 1) else "(#{i + 1})"
+        names.map (name, j) -> cols.push {uid: "#{i + 1}|#j", path: [n, name], sort-key: [i + 1, j], value: r[j]}
+    cols
 
